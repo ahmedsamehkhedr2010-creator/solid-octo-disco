@@ -1,0 +1,1862 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OMGZIN</title>
+    <link rel="icon" href="../imge/main-page1.png" type="image/x-icon">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" integrity="..." crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+Arabic:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="antialiased">
+
+<style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', 'Noto Sans Arabic', sans-serif;
+            background: #0a0a0a;
+            color: white;
+            overflow-x: hidden;
+        }
+        .touch-screen {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #d946ef;
+            animation: fade 0.6s forwards;
+        }
+        @keyframes fade {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+                /* ====== زرار البروفايل ====== */
+                .profile-toggle {
+                    top: 2%;
+                    right: 2.5%;
+                    width: 50px;
+                    height: 50px;
+                    border-radius: 16px;
+                    cursor: pointer;
+                    border: 2px solid rgba(217, 70, 239, 0.3);
+                    overflow: hidden;
+                    transition: all 0.3s ease;
+                    position: fixed;
+                    background: #1a1a2e;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 0;
+                    z-index: 1001;
+                    flex-direction: column;    
+                }
+        
+        
+                .profile-toggle:hover {
+                    border-color: rgba(217, 70, 239, 0.8);
+                    box-shadow: 0 0 25px rgba(217, 70, 239, 0.4);
+                    transform: scale(1.05);
+                }
+        
+                .profile-toggle:active {
+                    transform: scale(0.95);
+                }
+        
+                .profile-toggle.active {
+                    border-color: #d946ef;
+                    box-shadow: 0 0 30px rgba(217, 70, 239, 0.6);
+                }
+        
+                /* ====== السايدبار ====== */
+                .profile-sidebar {
+                    position: fixed;
+                    top: 0;
+                    right: -400px;
+                    width: 380px;
+                    height: 100vh;
+                    background: rgba(15, 15, 15, 0.98);
+                    backdrop-filter: blur(20px);
+                    border-left: 1px solid rgba(217, 70, 239, 0.2);
+                    z-index: 99999;  /* أعلى من أي overlay تاني */
+                    transition: right 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+                    padding: 0;
+                    overflow-y: auto;
+                    display: flex;
+                    flex-direction: column;
+                }
+        
+                .profile-sidebar.open {
+                    right: 0;
+                }
+        
+                /* ====== زرار الإغلاق (X) ====== */
+                .profile-close-btn {
+                    position: absolute;
+                    top: 20px;
+                    left: 20px;
+                    width: 40px;
+                    height: 40px;
+                    border-radius: 12px;
+                    background: rgba(255, 255, 255, 0.05);
+                    border: 1px solid rgba(255, 255, 255, 0.1);
+                    color: #fff;
+                    font-size: 20px;
+                    cursor: pointer;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    transition: all 0.3s ease;
+                    z-index: 10;
+                }
+        
+                .profile-close-btn:hover {
+                    background: rgba(239, 68, 68, 0.2);
+                    border-color: rgba(239, 68, 68, 0.5);
+                    color: #ef4444;
+                    transform: rotate(90deg);
+                }
+        
+                /* ====== الـ Overlay بتاع البروفايل ====== */
+                .profile-overlay {
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background: rgba(0, 0, 0, 0.7);
+                    backdrop-filter: blur(5px);
+                    z-index: 99998;  /* أقل من السايدبار بس أعلى من أي حاجة تانية */
+                    opacity: 0;
+                    visibility: hidden;
+                    transition: all 0.3s ease;
+                    cursor: pointer;
+                }
+        
+                .profile-overlay.active {
+                    opacity: 1;
+                    visibility: visible;
+                }
+        
+                /* ====== رأس البروفايل ====== */
+                .profile-header {
+                    padding: 60px 40px 30px;
+                    text-align: center;
+                    position: relative;
+                    background: linear-gradient(180deg, rgba(217, 70, 239, 0.1) 0%, transparent 100%);
+                }
+        
+                .profile-header::after {
+                    content: '';
+                    position: absolute;
+                    bottom: 0;
+                    left: 20%;
+                    right: 20%;
+                    height: 1px;
+                    background: linear-gradient(90deg, transparent, rgba(217, 70, 239, 0.5), transparent);
+                }
+        
+                .profile-avatar {
+                    width: 120px;
+                    height: 120px;
+                    border-radius: 30px;
+                    border: 3px solid rgba(217, 70, 239, 0.5);
+                    overflow: hidden;
+                    margin: 0 auto 20px;
+                    position: relative;
+                    box-shadow: 0 10px 40px rgba(217, 70, 239, 0.3);
+                    background: #1a1a2e;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                }
+        
+                .profile-avatar img {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                }
+        
+                .profile-avatar::before {
+                    content: '';
+                    position: absolute;
+                    inset: -3px;
+                    border-radius: 33px;
+                    padding: 3px;
+                    background: linear-gradient(135deg, #d946ef, #8b5cf6);
+                    mask: 0;
+                    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+                    -webkit-mask-composite: xor;
+                    mask-composite: exclude;
+                    opacity: 0.8;
+                }
+        
+                .profile-name {
+                    font-size: 24px;
+                    font-weight: 700;
+                    color: #fff;
+                    margin-bottom: 8px;
+                }
+        
+                .profile-email {
+                    font-size: 14px;
+                    color: #a1a1aa;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 8px;
+                }
+        
+                .profile-email::before {
+                    content: '✉';
+                    color: #d946ef;
+                    font-size: 12px;
+                }
+        
+                /* ====== محتوى البروفايل ====== */
+                .profile-body {
+                    padding: 30px 40px;
+                    flex: 1;
+                }
+        
+                .profile-section {
+                    margin-bottom: 30px;
+                }
+        
+                .section-title {
+                    font-size: 12px;
+                    color: #71717a;
+                    text-transform: uppercase;
+                    letter-spacing: 2px;
+                    margin-bottom: 15px;
+                    padding-right: 10px;
+                    border-right: 3px solid #d946ef;
+                }
+        
+                .profile-menu {
+                    list-style: none;
+                }
+        
+                .profile-menu li {
+                    margin-bottom: 8px;
+                }
+        
+                .profile-menu a {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    padding: 14px 18px;
+                    color: #d4d4d8;
+                    text-decoration: none;
+                    font-size: 15px;
+                    border-radius: 14px;
+                    transition: all 0.3s ease;
+                    position: relative;
+                    overflow: hidden;
+                    background: rgba(255, 255, 255, 0.02);
+                    border: 1px solid rgba(255, 255, 255, 0.05);
+                }
+        
+                .profile-menu a::before {
+                    content: '';
+                    position: absolute;
+                    right: 0;
+                    top: 0;
+                    height: 100%;
+                    width: 4px;
+                    background: linear-gradient(180deg, #d946ef, #8b5cf6);
+                    border-radius: 0 4px 4px 0;
+                    transform: scaleY(0);
+                    transition: transform 0.3s ease;
+                }
+        
+                .profile-menu a:hover {
+                    background: rgba(217, 70, 239, 0.08);
+                    color: #fff;
+                    border-color: rgba(217, 70, 239, 0.2);
+                    transform: translateX(-5px);
+                }
+        
+                .profile-menu a:hover::before {
+                    transform: scaleY(1);
+                }
+        
+                .menu-icon {
+                    font-size: 18px;
+                    margin-left: 12px;
+                    opacity: 0.7;
+                }
+        
+                .arrow-icon {
+                    opacity: 0;
+                    transform: translateX(-10px);
+                    transition: all 0.3s ease;
+                    color: #d946ef;
+                    font-size: 14px;
+                }
+        
+                .profile-menu a:hover .arrow-icon {
+                    opacity: 1;
+                    transform: translateX(0);
+                }
+        
+                /* ====== لينك تغيير الباسوورد ====== */
+                .password-link {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    padding: 16px 20px;
+                    background: linear-gradient(135deg, rgba(217, 70, 239, 0.1), rgba(139, 92, 246, 0.1));
+                    border: 1px solid rgba(217, 70, 239, 0.3);
+                    border-radius: 16px;
+                    color: #d946ef;
+                    text-decoration: none;
+                    font-size: 14px;
+                    font-weight: 600;
+                    transition: all 0.3s ease;
+                    margin-top: 10px;
+                }
+        
+                .password-link:hover {
+                    background: linear-gradient(135deg, rgba(217, 70, 239, 0.2), rgba(139, 92, 246, 0.2));
+                    border-color: #d946ef;
+                    box-shadow: 0 4px 20px rgba(217, 70, 239, 0.3);
+                    transform: translateY(-2px);
+                }
+        
+                .password-link .link-text {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                }
+        
+                .password-link .link-arrow {
+                    transition: transform 0.3s ease;
+                }
+        
+                .password-link:hover .link-arrow {
+                    transform: translateX(-5px);
+                }
+        
+                /* ====== تذييل البروفايل ====== */
+                .profile-footer {
+                    padding: 25px 40px;
+                    border-top: 1px solid rgba(255, 255, 255, 0.05);
+                    text-align: center;
+                }
+        
+                .logout-btn {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 10px;
+                    width: 100%;
+                    padding: 14px;
+                    background: rgba(239, 68, 68, 0.1);
+                    border: 1px solid rgba(239, 68, 68, 0.3);
+                    border-radius: 14px;
+                    color: #ef4444;
+                    font-size: 14px;
+                    font-weight: 600;
+                    cursor: pointer;
+                    transition: all 0.3s ease;
+                    text-decoration: none;
+                }
+        
+                .logout-btn:hover {
+                    background: rgba(239, 68, 68, 0.2);
+                    border-color: #ef4444;
+                    box-shadow: 0 4px 20px rgba(239, 68, 68, 0.2);
+                }
+        
+                /* ====== Responsive ====== */
+                @media (max-width: 480px) {
+                    .profile-sidebar {
+                        width: 100%;
+                        right: -100%;
+                    }
+                }
+        
+                /* ============================================
+                   ديمو: overlay تاني في الموقع (مثال)
+                   ============================================ */
+                .site-overlay {
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background: rgba(0, 100, 255, 0.3);
+                    z-index: 100;  /* overlay الموقع الأصلي */
+                    pointer-events: none; /* مش بياخد كليك */
+                }
+        /* ====== الصفحة الرئيسية (Hero Section) ====== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 100px 50px 50px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-links a {
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: #ec4899;
+        }
+        #nav-bottom {
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 90px;
+            position: fixed;
+            bottom: 0%;
+            z-index: 100;
+            width: 100%;
+        }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            right: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #9333ea, #ec4899);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+        .nav-bottom-links {
+            display: none;
+            gap: 30px;
+            list-style: none;
+        }
+        .nav-bottom-links a {
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: #ec4899;
+        }
+
+        .nav-bottom-links a:hover {
+            color: #ec4899;
+        }
+
+        .nav-bottom-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            right: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #9333ea, #ec4899);
+            transition: width 0.3s ease;
+        }
+
+        .nav-bottom-links a:hover::after {
+            width: 100%;
+        }
+         /* button-search */
+        .search-container {
+            position: relative;
+        }
+
+        .search-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: none;
+            background: none;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            position: relative;
+            z-index: 10;
+        }
+
+        .search-btn:hover {
+            transform: scale(1.1) rotate(10deg);
+            background: linear-gradient(135deg, #9333ea, #ec4899);
+        }
+
+        .search-btn:active {
+            transform: scale(0.95);
+        }
+
+        .search-btn svg {
+            width: 28px;
+            height: 28px;
+            fill: white;
+            transition: transform 0.3s ease;
+        }
+
+        .search-btn:hover svg {
+            transform: scale(1.1);
+        }
+
+        /* Ripple effect */
+        .search-btn::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: rgba(70, 70, 70, 0.6);
+            animation: pulse 2s infinite;
+            z-index: -1;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1.8);
+                opacity: 0;
+            }
+        }
+
+        /* Search Menu */
+        .search-menu {
+            position: absolute;
+            top: 80px;
+            right: 50%;
+            transform: translateX(50%) scale(0) translateY(-20px);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 25px;
+            width: 350px;
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.3),
+                0 0 0 1px rgba(255, 255, 255, 0.2);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 100;
+        }
+
+        .search-menu.active {
+            transform: translateX(50%) scale(1) translateY(0);
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .search-menu::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            right: 50%;
+            transform: translateX(50%);
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-bottom: 10px solid rgba(255, 255, 255, 0.95);
+        }
+
+        .search-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .search-header h3 {
+            color: #333;
+            font-size: 18px;
+            margin-right: 10px;
+        }
+
+        .search-header svg {
+            width: 24px;
+            height: 24px;
+            fill: #9333ea;
+        }
+
+        .search-input-wrapper {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 45px 15px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+            color: #000;
+            font-weight: bolder;
+        }
+
+        .search-input:focus ,
+        .search-input:valid {
+            border-color: #9333ea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(233, 69, 96, 0.1);
+        }
+
+        .search-input-wrapper svg {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            fill: #999;
+        }
+
+        .search-categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .category-tag {
+            padding: 8px 16px;
+            background: #f0f0f0;
+            border-radius: 20px;
+            font-size: 13px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+        }
+
+        .category-tag:hover {
+            background: linear-gradient(135deg, #9333ea, #ec4899);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .search-btn-submit {
+            width: 100%;
+            padding: 15px;
+            color: white;
+            border: none;
+            background: linear-gradient(135deg, #9333ea, #ec4899);
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(233, 69, 96, 0.3);
+        }
+
+        .search-btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(233, 69, 96, 0.4);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: none;
+            background: #f0f0f0;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.2s ease;
+        }
+
+        .close-btn:hover {
+            background: linear-gradient(135deg, #9333ea, #ec4899);
+        }
+
+        .close-btn:hover svg {
+            fill: white;
+        }
+
+        .close-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: #666;
+        }
+
+        /* Overlay */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 50;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+#canvas-container {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 50%;
+    height: 100vh;
+    z-index: 1;
+}
+#phone-image{
+    position: absolute;
+    left: 15%;
+    height: 70%;
+    width: 70%;
+}
+.gradient-text {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+.glass-card {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+}
+.neon-glow {
+    box-shadow: 0 0 20px rgba(102, 126, 234, 0.5),
+                0 0 40px rgba(102, 126, 234, 0.3),
+                0 0 60px rgba(102, 126, 234, 0.1);
+}
+.floating {
+    animation: float 6s ease-in-out infinite;
+}
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-20px); }
+}
+.color-btn {
+    transition: all 0.3s ease;
+}
+.color-btn.active {
+    box-shadow: 0 0 0 3px white, 0 0 20px rgba(255,255,255,0.5);
+    transform: scale(1.1);
+}
+.scroll-indicator {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    animation: bounce 2s infinite;
+}
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+    40% { transform: translateX(-50%) translateY(-10px); }
+    60% { transform: translateX(-50%) translateY(-5px); }
+}
+.feature-card {
+    transform-style: preserve-3d;
+    transition: transform 0.3s ease;
+}
+.feature-card:hover .icon{
+    transform: scale(1.1);
+}
+.noise-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.03;
+    z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+.particles {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+}
+.magnetic-btn {
+    transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.loading-screen {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.5s;
+}
+.loader {
+    width: 60px;
+    height: 60px;
+    border: 3px solid rgba(181, 53, 255, 0.3);
+    border-top-color: rgb(110, 0, 110);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+.group img:hover{
+    transform: scale(1.2);
+    top: 100%;
+}
+.shop-link::after{
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            right: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #9333ea, #ec4899);
+            transition: width 0.3s ease;
+}
+.shop-link:hover::after{
+    width: 100%;
+}
+@media (max-width: 768px) {
+            nav {
+                padding: 20px;
+                }
+            .logo {
+                left: 10%;
+            }
+            .nav-links {
+                display: none;
+            }
+            #nav-bottom {
+                display: flex;
+            }
+            .nav-links {
+                display: none;
+            }
+            .nav-bottom-links{
+                display: flex;
+            }
+            .search-menu {
+                right: 10%;
+            }
+            .products-container {
+                padding: 20px;
+            }
+
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .shop-header h1 {
+                font-size: 32px;
+            }
+            .sidebar {
+                width: 100%;
+                right: -100%;
+            }
+        }
+
+                /* Custom scrollbar */
+                ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--darker);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #d946ef, #8b5cf6);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #8b5cf6, #d946ef);
+        }
+</style>
+<!-- loading -->
+    <div id="loading" class="loading-screen">
+        <div class="loader mb-4"></div>
+    </div>
+
+    <!-- Noise Background -->
+    <div class="noise-bg"></div>
+    
+    <!-- Particles Canvas -->
+    <canvas id="particles" class="particles"></canvas>
+
+<!--Touch-screen-->
+<div class="touch-screen"></div>
+
+    <!-- مستطيل الحركة -->
+    <nav class="fixed top-0 w-full z-50 glass-card border-b-0">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center" data-aos="fade-down" data-aos-duration="3000">
+
+            <div class="logo flex items-center gap-2" >
+                <div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
+                    <span class="text-xl font-bold">O</span>
+                </div>
+                <span  class="text-2xl font-bold tracking-tighter">OMGZIN</span>
+            </div>
+            
+            <ul class="nav-links">
+                <li><a href="../Services/Services.html">Services</a></li>
+                <li><a href="../Shop/Shop.html">Shop</a></li>
+                <li><a href="../About/About.html">About</a></li>
+                <li><a href="../omgzin/index.html" style="color: #ec4899;">Home</a></li>
+            </ul>
+
+            <div class="flex items-center gap-4">
+                <div class="search-container">
+                    <button class="search-btn" id="searchToggle">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                        </svg>
+                    </button>
+            
+                    <div class="search-menu" id="searchMenu">
+                        <button class="close-btn" id="closeBtn">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                            </svg>
+                        </button>
+            
+                        <div class="search-header">
+                            <svg class="" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                            </svg>
+                            <h3>البحث</h3>
+                        </div>
+            
+                        <div class="search-input-wrapper">
+                            <input type="text" class="search-input" placeholder="ابحث عن شيء ما...">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                            </svg>
+                        </div>
+            
+                        <div class="search-categories">
+                            <button class="category-tag">الكل</button>
+                            <button class="category-tag">صور</button>
+                            <button class="category-tag">فيديو</button>
+                            <button class="category-tag">أخبار</button>
+                            <button class="category-tag">خرائط</button>
+                        </div>
+            
+                        <button class="search-btn-submit">بحث</button>
+                    </div>
+                </div>
+            
+                <div class="overlay" id="overlay"></div>
+                <button class="p-2 hover:bg-white/10 rounded-full transition-colors relative" data-aos="fade-down" data-aos-duration="2000" >
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <nav id="nav-bottom" class="glass-card border-b-0">
+        <ul class="nav-bottom-links">
+            <li><a href="../Services/Services.html">Services</a></li>
+            <li><a href="../Shop/Shop.html">Shop</a></li>
+            <li><a href="../About/About.html">About</a></li>
+            <li><a href="../omgzin/index.html">Home</a></li>
+        </ul>
+    </nav>
+
+            <!-- Overlay -->
+            <div class="overlay" id="overlay"></div>
+    
+            <!-- ====== زرار البروفايل ====== -->
+        <!-- ====== زرار البروفايل (الصورة) ====== -->
+        <button class="profile-toggle" id="profileToggle" aria-label="فتح البروفايل">
+            <img src="data:image/svg+xml,%3Csvg width='56' height='56' viewBox='0 0 56 56' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='0' y='0' width='56' height='56' rx='20' fill='%230f172a'/%3E%3Crect x='0' y='4' width='56' height='56' rx='20' fill='%230f172a' opacity='0.15'/%3E%3Crect x='20' y='22' width='16' height='2' rx='1' fill='white'/%3E%3Crect x='20' y='27' width='16' height='2' rx='1' fill='white'/%3E%3Crect x='20' y='32' width='16' height='2' rx='1' fill='white'/%3E%3C/svg%3E" alt="menu">
+        </button>
+        
+            <!-- ====== الـ Overlay بتاع البروفايل ====== -->
+            <div class="profile-overlay" id="profileOverlay"></div>
+        
+            <!-- ====== السايدبار ====== -->
+            <aside class="profile-sidebar" id="profileSidebar">
+        
+                <button class="profile-close-btn" id="profilecloseBtn" aria-label="إغلاق">✕</button>
+        
+                <div class="profile-header">
+                    <div class="profile-avatar">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=User123" alt="User Avatar">
+                    </div>
+                    <h2 class="profile-name">أحمد محمد</h2>
+                    <p class="profile-email">ahmed.mohamed@email.com</p>
+                </div>
+        
+                <div class="profile-body">
+                    <div class="profile-section">
+                        <h3 class="section-title">الحساب</h3>
+                        <ul class="profile-menu">
+                            <li><a href="#"><span><span class="menu-icon">👤</span> الملف الشخصي</span><span class="arrow-icon">←</span></a></li>
+                            <li><a href="#"><span><span class="menu-icon">📦</span> طلباتي</span><span class="arrow-icon">←</span></a></li>
+                            <li><a href="#"><span><span class="menu-icon">❤️</span> المفضلة</span><span class="arrow-icon">←</span></a></li>
+                            <li><a href="#"><span><span class="menu-icon">⚙️</span> الإعدادات</span><span class="arrow-icon">←</span></a></li>
+                        </ul>
+                    </div>
+        
+                    <div class="profile-section">
+                        <h3 class="section-title">الأمان</h3>
+                        <a href="/change-password" class="password-link">
+                            <span class="link-text"><span>🔐</span> تغيير كلمة المرور</span>
+                            <span class="link-arrow">←</span>
+                        </a>
+                    </div>
+                </div>
+        
+                <div class="profile-footer">
+                    <a href="/logout" class="logout-btn"><span>🚪</span> تسجيل الخروج</a>
+                </div>
+            </aside>
+    
+<!--شكل الصفحة الرئيسية-->
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center pt-20 overflow-hidden "> 
+       <div class="max-w-7xl mx-auto px-6 w-full grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            
+            <!-- النص اليمين من الصفحة الرئيسية -->
+            <div class="z-10 space-y-8">
+                <div id="lpo" class="inline-block px-4 py-2 rounded-full glass-card text-sm font-medium text-purple-300 border-purple-500/30 "                     
+                data-aos="fade-zoom-in"
+                data-aos-easing="ease-in-back"
+                data-aos-delay="300"
+                data-aos-offset="0"
+                data-aos-duration="500">
+                    جديد 2025 • A19 Pro Chip
+                </div>
+                
+                <h1 class="text-6xl md:text-8xl font-black leading-tight z-20">
+                    <span class="block gradient-text" 
+                    data-aos="fade-zoom-in"
+                    data-aos-easing="ease-in-back"
+                    data-aos-delay="300"
+                    data-aos-offset="0"
+                    data-aos-duration="700">
+                        iPhone 17
+                    </span>
+
+                    <span class="block text-white z-30"
+                    data-aos="fade-zoom-in"
+                    data-aos-easing="ease-in-back"
+                    data-aos-delay="300"
+                    data-aos-offset="0"
+                    data-aos-duration="700">
+                        Pro Max
+                    </span>
+                </h1>
+                
+                <p class="text-xl text-gray-400 max-w-lg leading-relaxed z-40"
+                data-aos="fade-zoom-in"
+                data-aos-easing="ease-in-back"
+                data-aos-delay="300"
+                data-aos-offset="0"
+                data-aos-duration="900">
+                    أقوى iPhone على الإطلاق بتصميم ألمنيوم موحد، شاشة 6.9 بوصة، وكاميرا 48MP ثلاثية. ثورة في عالم التصوير والأداء.
+                </p>
+                
+                <div class="flex flex-wrap gap-4">
+                    <a href="../apple/iphone_17.html">
+                    <button class="magnetic-btn px-8 py-4 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full font-bold text-lg hover:shadow-2xl hover:shadow-purple-500/50 transition-all transform hover:-translate-y-1 z-10 z-50"                 
+                    data-aos="fade-zoom-in"
+                    data-aos-easing="ease-in-back"
+                    data-aos-delay="300"
+                    data-aos-offset="0"
+                    data-aos-duration="1100">
+                        اطلب الآن 
+                    </button>
+                </a>
+                <a href="../omgzin/4809c9ec-0601-40db-9d9c-4e2265c62c7c.mp4">
+                    <button class="magnetic-btn px-8 py-4 glass-card rounded-full font-bold text-lg hover:bg-white/10 transition-all flex items-center gap-2"                   
+                    data-aos="fade-zoom-in"
+                    data-aos-easing="ease-in-back"
+                    data-aos-delay="300"
+                    data-aos-offset="0"
+                    data-aos-duration="1200">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"/></svg>
+                        شاهد الفيديو
+                    </button>
+                </a>
+                </div>
+                
+                <div class="flex items-center gap-8 pt-8 border-t border-white/10"                     
+                data-aos="fade-zoom-in"
+                data-aos-easing="ease-in-back"
+                data-aos-delay="300"
+                data-aos-offset="0" data-aos-duration="1300">
+                    <div>
+                        <div class="text-3xl font-bold text-purple-400" 
+                        data-aos="fade-zoom-in"
+                        data-aos-easing="ease-in-back"
+                        data-aos-delay="300"
+                        data-aos-offset="0"
+                        data-aos-duration="1500">
+                        48MP
+                    </div>
+                        <div class="text-sm text-gray-500"
+                        data-aos="fade-zoom-in"
+                        data-aos-easing="ease-in-back"
+                        data-aos-delay="300"
+                        data-aos-offset="0"
+                        data-aos-duration="1500">كاميرا ثلاثية</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold text-purple-400"                   
+                         data-aos="fade-zoom-in"
+                        data-aos-easing="ease-in-back"
+                        data-aos-delay="300"
+                        data-aos-offset="0"
+                        data-aos-duration="1600">
+                        6.9"
+                    </div>
+
+                        <div class="text-sm text-gray-500"                     
+                        data-aos="fade-zoom-in"
+                        data-aos-easing="ease-in-back"
+                        data-aos-delay="300"
+                        data-aos-offset="0"
+                        data-aos-duration="1600">
+                        شاشة Super Retina
+                    </div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold text-purple-400"                   
+                         data-aos="fade-zoom-in"
+                        data-aos-easing="ease-in-back"
+                        data-aos-delay="300"
+                        data-aos-offset="0"
+                        data-aos-duration="1700">
+                        A19
+                    </div>
+                        <div class="text-sm text-gray-500" 
+                        data-aos="fade-zoom-in"
+                        data-aos-easing="ease-in-back"
+                        data-aos-delay="300"
+                        data-aos-offset="0"
+                        data-aos-duration="1700">
+                        معالج Pro
+                    </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!--نص اليسار من الصفحة الرئيسية-->
+            <div class="relative h-[600px] flex items-center justify-center">                
+                <div id="phone-container" class="relative w-full h-full"                     
+                data-aos="fade-zoom-in"
+                data-aos-easing="ease-in-back"
+                data-aos-delay="300"
+                data-aos-offset="0"
+                data-aos-duration="1700">
+                    <!-- صورة الأيفون -->
+                    <div class="absolute inset-0 bg-gradient-to-tr from-purple-500/20 to-pink-500/20 rounded-full blur-3xl"></div>
+                    <a href="../apple/iphone_17.html">
+                    <img id="phone-image" src="../imge/ChatGPT Image Mar 11, 2026, 10_59_41 PM.png"   
+                    data-aos="fade-zoom-in"
+                    data-aos-easing="ease-in-back"
+                    data-aos-delay="100"
+                    data-aos-offset="0"
+                    data-aos-duration="1700"
+                         class="relative z-10 w-full h-full object-contain floating drop-shadow-2xl" 
+                         alt="iPhone 17 Pro Max">
+                    </a>
+                </div>
+
+                <!-- ازرار تغيير اللون -->
+                <div class="absolute bottom-10 left-1/5 transform -translate-x-1/2 flex gap-4 glass-card p-4 rounded-2xl" data-aos="fade-zoom-in"
+                data-aos-easing="ease-in-back"
+                data-aos-delay="300"
+                data-aos-offset="0"
+                data-aos-duration="1700">
+                <button class="color-btn active w-10 h-10 rounded-full bg-orange-500" onclick="changeColor('orange')" title="Cosmic Orange"></button>
+                <button class="color-btn w-10 h-10 rounded-full bg-gradient-to-br from-[#32374A]"onclick="changeColor('blue')" title="Deep Blue"></button>
+                <button class="color-btn w-10 h-10 rounded-full bg-gray-300" onclick="changeColor('silver')" title="Silver"></button>
+            </div>
+            </div>
+        </div>
+        <!-- سهم ال الأسفل-->
+        <div class="scroll-indicator text-white/50"                     
+        data-aos="fade-zoom-in"
+        data-aos-easing="ease-in-back"
+        data-aos-delay="300"
+        data-aos-offset="0"
+        data-aos-duration="3000">
+            <svg class="w-6 h-6 " fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+        </div>
+    </section>
+
+    <!--نص الأعلي الصفحة الرئيسية-->
+    <section id="features" class="py-32 relative">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-20">
+                <h2 class="text-5xl font-bold mb-6"                 
+                data-aos="fade-zoom-in"
+                data-aos-easing="ease-in-back"
+                data-aos-delay="100"
+                data-aos-offset="0"
+                data-aos-duration="300">مميزات 
+                <span class="gradient-text">
+                    استثنائية
+                </span>
+            </h2>
+                <p class="text-gray-400 text-xl max-w-2xl mx-auto"
+                data-aos="fade-zoom-in"
+                data-aos-easing="ease-in-back"
+                data-aos-delay="100"
+                data-aos-offset="0"
+                data-aos-duration="500">
+                تصميم جديد كلياً مع أداء لا مثيل له</p>
+            </div>
+            <!--نفاصيل الهاتف-->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="feature-card glass-card p-8  rounded-3xl hover:bg-white/5 transition-all cursor-pointer group"                    
+                data-aos="fade-down"
+                data-aos-easing="ease-in-back"
+                data-aos-delay="100"
+                data-aos-offset="0"
+                data-aos-duration="800">
+                    <div class="w-16 h-16 bg-gradient-to-br from-orange-500 to-red-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                        <svg class="icons w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">كاميرا Pro Fusion</h3>
+                    <p class="text-gray-400 leading-relaxed">ثلاث كاميرات 48MP مع تقريب بصري 8x أول مرة في iPhone. تصوير احترافي بجودة استوديو.</p>
+                </div>
+                
+                <div class="feature-card glass-card p-8 rounded-3xl hover:bg-white/5 transition-all cursor-pointer group"                 
+                data-aos="fade-down"
+                data-aos-easing="ease-in-back"
+                data-aos-delay="300"
+                data-aos-offset="0"
+                data-aos-duration="800">
+                    <div class="w-16 h-16 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                        <svg class="icons w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">A19 Pro Chip</h3>
+                    <p class="text-gray-400 leading-relaxed">معالج 3 نانومتر مع غرفة بخار لتبريد فائق. أداء أسرع 20% مع كفاءة طاقة عالية.</p>
+                </div>
+                
+                <div class="feature-card glass-card  p-8 rounded-3xl hover:bg-white/5 transition-all cursor-pointer group"                 
+                data-aos="fade-down"
+                data-aos-easing="ease-in-back"
+                data-aos-delay="500"
+                data-aos-offset="0"
+                data-aos-duration="800">
+                    <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                        <svg class="icons w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">تصميم Unibody</h3>
+                    <p class="text-gray-400 leading-relaxed">هيكل ألمنيوم مُشكّل بتقنية CNC مع حماية Ceramic Shield 2 من الأمام والخلف.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- مواصفات التقانية -->
+    <section id="specs" class="py-32 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-b from-purple-900/20 to-transparent"></div>
+        <div class="max-w-7xl mx-auto px-6 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div class="space-y-8">
+                    <h2 class="text-5xl font-bold"                        
+                    data-aos="fade-down"
+                    data-aos-duration="700">مواصفات <span class="gradient-text">تقنية</span></h2>
+                    
+                    <div class="space-y-6">
+                        <div class="glass-card p-6 rounded-2xl flex justify-between items-center hover:bg-white/5 transition-colors"                
+                        data-aos="fade-down"
+                        data-aos-duration="900">
+                            <div>
+                                <div class="text-gray-400 mb-1">الشاشة</div>
+                                <div class="text-xl font-bold">6.9" Super Retina XDR</div>
+                                <div class="text-sm text-purple-400">ProMotion 120Hz • 3000 nits</div>
+                            </div>
+                            <div class="w-12 h-12 rounded-full bg-purple-500/20 flex items-center justify-center">
+                                <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                            </div>
+                        </div>
+                        
+                        <div class="glass-card p-6 rounded-2xl flex justify-between items-center hover:bg-white/5 transition-colors"                     
+                        data-aos="fade-down"
+                        data-aos-duration="1100">
+                            <div>
+                                <div class="text-gray-400 mb-1">البطارية</div>
+                                <div class="text-xl font-bold">أفضل بطارية في iPhone</div>
+                                <div class="text-sm text-purple-400">39 ساعة تشغيل فيديو • شحن 50% في 20 دقيقة</div>
+                            </div>
+                            <div class="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center">
+                                <svg class="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                            </div>
+                        </div>
+                        
+                        <div class="glass-card p-6 rounded-2xl flex justify-between items-center hover:bg-white/5 transition-colors"                     
+                        data-aos="fade-down"
+                        data-aos-duration="1300">
+                            <div>
+                                <div class="text-gray-400 mb-1">التخزين</div>
+                                <div class="text-xl font-bold">حتى 2 تيرابايت</div>
+                                <div class="text-sm text-purple-400">NVMe سريع • 256GB / 512GB / 1TB / 2TB</div>
+                            </div>
+                            <div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center">
+                                <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path></svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="relative">
+                    <div class="absolute inset-0 bg-gradient-to-tr from-purple-500/30 to-pink-500/30 rounded-full blur-3xl"></div>
+                    <img id="back-iphone" src="../imge/hero__bdntboqignj6_small_2x.jpg" 
+                         class="relative z-10 rounded-3xl shadow-2xl transform hover:scale-105 transition-transform duration-500" 
+                         data-aos="fade-down"
+                         data-aos-duration="1200"
+                         alt="iPhone 17 Pro Max Back">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ألوان الهاتف -->
+    <section id="colors" class="py-32 relative">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <h2 class="text-5xl font-bold mb-6"                 
+            data-aos="fade-down"
+            data-aos-easing="ease-in-back"
+            data-aos-delay="100"
+            data-aos-offset="0"
+            data-aos-duration="300">
+            اختر 
+            <span class="gradient-text">
+                 لونك
+            </span>
+        </h2>
+            <p class="text-gray-400 text-xl mb-16"                 
+            data-aos="fade-down"
+            data-aos-easing="ease-in-back"
+            data-aos-delay="100"
+            data-aos-offset="0"
+            data-aos-duration="800">ثلاثة ألوان جديدة مذهلة</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="group cursor-pointer"                 
+                data-aos="fade-down"
+                data-aos-easing="ease-in-back"
+                data-aos-delay="100"
+                data-aos-offset="0"
+                data-aos-duration="800" onclick="changeColor('blue')">
+                    <div class="relative overflow-hidden rounded-3xl glass-card p-8 hover:bg-blue-500/10 transition-all duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-blue-500/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <a href="../apple/iphone_17.html">
+                        <img src="../imge/e62457d7-cb74-413e-b89a-0bfb64f7c3b5.png" 
+                        class="w-full h-64 object-contain scale-100 transform group-hover:scale-110 transition-transform duration-500" alt="Cosmic Orange">
+                        </a>
+                        <h3 class="text-2xl font-bold mt-6">Deep Blue</h3>
+                        <p class="text-blue-400">أزرق عميق</p>
+                    </div>
+                </div>
+                
+                <div class="group cursor-pointer"                 
+                data-aos="fade-down"
+                data-aos-easing="ease-in-back"
+                data-aos-delay="300"
+                data-aos-offset="0"
+                data-aos-duration="800" onclick="changeColor('orange')">
+                    <div class="relative overflow-hidden rounded-3xl glass-card p-8 hover:bg-orange-500/10 transition-all duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-orange-500/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity "></div>
+                        <a href="../apple/iphone_17.html">
+                        <img src="../imge/ChatGPT Image Mar 11, 2026, 10_59_41 PM.png"
+                             class="w-full h-64 object-contain scale-90 transform group-hover:scale-100 transition-transform duration-500 filter hue-rotate-180" alt="Deep Blue">
+                        </a>
+                        <h3 class="text-2xl font-bold mt-6">Cosmic Orange</h3>
+                        <p class="text-orange-400"> برتقالي كوني</p>
+                    </div>
+                </div>
+                
+                <div class="group cursor-pointer"                 
+                data-aos="fade-down"
+                data-aos-easing="ease-in-back"
+                data-aos-delay="500"
+                data-aos-offset="0"
+                data-aos-duration="800" onclick="changeColor('silver')">
+                    <div class="relative overflow-hidden rounded-3xl glass-card p-8 hover:bg-gray-500/10 transition-all duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-gray-500/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <a href="../apple/iphone_17.html">
+                        <img src="../imge/white-2.jpeg" 
+                             class="w-full h-64 object-contain scale-100 transform group-hover:scale-110 transition-transform duration-500 grayscale" alt="Silver">
+                        </a>
+
+                        <h3 class="text-2xl font-bold mt-6">Silver</h3>
+                        <p class="text-gray-400">فضي</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- مستطيل تفاصيل الشراء -->
+    <section class="py-32 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-r from-purple-900/50 to-pink-900/50"></div>
+        <div class="max-w-4xl mx-auto px-6 text-center relative z-10">
+            <h2 class="text-6xl font-bold mb-8"                 
+            data-aos="fade-down"
+            data-aos-easing="ease-in-back"
+            data-aos-delay="100"
+            data-aos-offset="0"
+            data-aos-duration="800">احصل عليه <span class="gradient-text">الآن</span></h2>
+            <p class="text-2xl text-gray-300 mb-12"                 
+            data-aos="fade-down"
+            data-aos-easing="ease-in-back"
+            data-aos-delay="120"
+            data-aos-offset="0"
+            data-aos-duration="1400">ابتداءً من $1099 أو $45.79/شهر لمدة 24 شهر</p>
+            
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="../apple/iphone_17.html">
+                <button class="magnetic-btn px-12 py-5 bg-white text-black rounded-full font-bold text-xl hover:shadow-2xl hover:scale-105 transition-all"                 
+                data-aos="fade-down"
+                data-aos-easing="ease-in-back"
+                data-aos-delay="100"
+                data-aos-offset="0"
+                data-aos-duration="2000">
+                    اشتري الآن
+                </button>
+            </a>
+                <button class="magnetic-btn px-12 py-5 glass-card rounded-full font-bold text-xl hover:bg-white/10 transition-all"                 
+                data-aos="fade-down"
+                data-aos-easing="ease-in-back"
+                data-aos-delay="100"
+                data-aos-offset="0"
+                data-aos-duration="2000">
+                    مقارنة الموديلات
+                </button>
+            </div>
+            
+            <div class="mt-12 flex justify-center gap-8 text-sm text-gray-400"                 
+            data-aos="fade-down"
+            data-aos-easing="ease-in-back"
+            data-aos-delay="100"
+            data-aos-offset="0"
+            data-aos-duration="2600">
+                <span class="flex items-center gap-2">
+                    <svg class="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                    شحن مجاني
+                </span>
+                <span class="flex items-center gap-2">
+                    <svg class="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                    ضمان سنتين
+                </span>
+                <span class="flex items-center gap-2">
+                    <svg class="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                    إرجاع خلال 15 يوم
+                </span>
+            </div>
+        </div>
+    </section>
+    <!-- نهاية الصفحة الرئيسية -->
+    <footer class="border-t border-white/10 py-12">
+        <div class="max-w-7xl mx-auto px-6" >
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8" id="finish-page">
+                <div>
+                    <div class="flex items-center gap-4 mb-4"                 
+                    data-aos="fade-down"
+                    data-aos-easing="ease-in-back"
+                    data-aos-delay="100"
+                    data-aos-offset="0"
+                    data-aos-duration="800">
+                        <div class="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
+                            <span class="font-bold">O</span>
+                        </div>
+                        <span class="text-xl font-bold">OMGZIN</span>
+                    </div>
+                    <p class="text-gray-400 text-sm"                     
+                    data-aos="fade-down"
+                    data-aos-easing="ease-in-back"
+                    data-aos-delay="100"
+                    data-aos-offset="0"
+                    data-aos-duration="1100">أفضل متجر للإلكترونيات في الشرق الأوسط</p>
+
+                   <div class="flex gap-4 p-4"                    
+                   data-aos="fade-down"
+                   data-aos-easing="ease-in-back"
+                   data-aos-delay="120"
+                   data-aos-offset="0"
+                   data-aos-duration="2200">
+                       <a href="https://www.facebook.com/4HAMDA/" class="w-10 h-10 rounded-full glass-card flex items-center justify-center hover:bg-white/10 transition-colors">
+                           <svg class="fb-icon" width="50" height="50" viewBox="0 0 24 24" fill="#1877F2"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                       </a>
+                   
+                       <a href="https://www.instagram.com/4hamda_5/#" class="w-10 h-10 rounded-full glass-card flex items-center justify-center hover:bg-white/10 transition-colors">
+                           <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                       </a>
+                   </div>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4"                     
+                    data-aos="fade-down"
+                    data-aos-easing="ease-in-back"
+                    data-aos-delay="100"
+                    data-aos-offset="0"
+                    data-aos-duration="800">صفحات مختصرة</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm"                     
+                    data-aos="fade-down"
+                    data-aos-easing="ease-in-back"
+                    data-aos-delay="100"
+                    data-aos-offset="0"
+                    data-aos-duration="1200">
+                        <li><a href="#" class="hover:text-white transition-colors">الرئيسية</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">من نحن</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">المتجر</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">العروض</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">تواصل معنا</a></li>
+                    </ul>
+                </div>
+            <div>
+                    <h4 class="font-bold mb-4"                     
+                    data-aos="fade-down"
+                    data-aos-easing="ease-in-back"
+                    data-aos-delay="100"
+                    data-aos-offset="0"
+                    data-aos-duration="800">منتجات</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm"                     
+                    data-aos="fade-down"
+                    data-aos-easing="ease-in-back"
+                    data-aos-delay="100"
+                    data-aos-offset="0"
+                    data-aos-duration="1200">
+                        <li><a href="#" class="hover:text-white transition-colors">iPhone</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">iPad</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Mac</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Watch</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4"                    
+                     data-aos="fade-down"
+                    data-aos-easing="ease-in-back"
+                    data-aos-delay="100"
+                    data-aos-offset="0"
+                    data-aos-duration="1500">دعم</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm"                     
+                    data-aos="fade-down"
+                    data-aos-easing="ease-in-back"
+                    data-aos-delay="120"
+                    data-aos-offset="0"
+                    data-aos-duration="1700">
+                        <li><a href="../Services/Services.html" class="hover:text-white transition-colors">تواصل معنا</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">الضمان</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">الإرجاع</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">الأسئلة الشائعة</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-white/10 pt-8 text-center text-gray-500 text-sm"                     
+            data-aos="fade-down"
+            data-aos-easing="ease-in-back"
+            data-aos-delay="100"
+            data-aos-offset="0"
+            data-aos-duration="2500">
+                <p>&copy; 2026 OMGZIN. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+
+    //touch-screen
+    document.addEventListener("click", (e) => {
+        let touch = document.createElement("div");
+
+        touch.className = "touch-screen";
+        touch.style.left = e.pageX + "px";
+        touch.style.top = e.pageY + "px";
+        document.body.appendChild(touch);
+        setTimeout(() => touch.remove(),600);
+    });
+
+    // Hide loading screen
+    setTimeout(() => {
+        document.getElementById('loading').style.opacity = '0';
+        setTimeout(() => {
+            document.getElementById('loading').style.display = 'none';
+        }, 500);
+    }, 1500);
+    
+        // GSAP Animations
+        gsap.registerPlugin(ScrollTrigger);
+  
+        
+        // Hero text animation
+        gsap.from("h1", {
+            y: 100,
+            opacity: 0,
+            duration: 1.2,
+            ease: "power4.out",
+            stagger: 0.2
+        });
+        
+        
+        // Magnetic button effect
+        document.querySelectorAll('.magnetic-btn').forEach(btn => {
+            btn.addEventListener('mousemove', (e) => {
+                const rect = btn.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                
+                btn.style.transform = `translate(${x * 0.2}px, ${y * 0.2}px)`;
+            });
+            
+            btn.addEventListener('mouseleave', () => {
+                btn.style.transform = 'translate(0, 0)';
+            });
+        });
+
+        const profileToggle = document.getElementById('profileToggle');
+                const profileSidebar = document.getElementById('profileSidebar');
+                const profileOverlay = document.getElementById('profileOverlay');
+                const profilecloseBtn = document.getElementById('profilecloseBtn');
+        
+                function openProfile() {
+                    profileToggle.classList.add('active');
+                    profileSidebar.classList.add('open');
+                    profileOverlay.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                }
+        
+                function closeProfile() {
+                    profileToggle.classList.remove('active');
+                    profileSidebar.classList.remove('open');
+                    profileOverlay.classList.remove('active');
+                    document.body.style.overflow = '';
+                }
+        
+                profileToggle.addEventListener('click', () => {
+                    profileSidebar.classList.contains('open') ? closeProfile() : openProfile();
+                });
+        
+                profileOverlay.addEventListener('click', closeProfile);
+                profilecloseBtn.addEventListener('click', closeProfile);
+        
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && profileSidebar.classList.contains('open')) {
+                        closeProfile();
+                    }
+                });
+        
+                profileSidebar.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                });
+
+
+        // Color change functionality
+
+        function changeColor(color) {
+            // Update active button
+            document.querySelectorAll('.color-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Animate phone image
+            const phoneImg = document.getElementById('phone-image');
+            gsap.to(phoneImg, {
+                scale: 0.9,
+                opacity: 0.5,
+                duration: 0.3,
+                onComplete: () => {
+                    // Change image based on color (simulated with filters for demo)
+                    if (color === 'orange') {
+                        phoneImg.style.filter = 'none';
+                    } else if (color === 'blue') {
+                        phoneImg.style.filter = i;
+                    } else if (color === 'silver') {
+                        phoneImg.style.filter = 'grayscale(100%) brightness(1.2)';
+                    }
+                    
+                    gsap.to(phoneImg, {
+                        scale: 1,
+                        opacity: 1,
+                        duration: 0.3
+                    });
+                }
+            });
+        }
+        // Particles animation
+        const canvas = document.getElementById('particles');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        const particles = [];
+        const particleCount = 50;
+        
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = Math.random() * 1 - 0.5;
+                this.speedY = Math.random() * 1 - 0.5;
+                this.opacity = Math.random() * 0.5 + 0.1;
+            }
+            
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                
+                if (this.x > canvas.width) this.x = 0;
+                if (this.x < 0) this.x = canvas.width;
+                if (this.y > canvas.height) this.y = 0;
+                if (this.y < 0) this.y = canvas.height;
+            }
+            
+            draw() {
+                ctx.fillStyle = `rgba(147, 51, 234, ${this.opacity})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        
+        function initParticles() {
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+        
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(particle => {
+                particle.update();
+                particle.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        
+        initParticles();
+        animateParticles();
+        
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+        
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+        
+        // Parallax effect on scroll
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const parallax = document.getElementById('phone-image');
+            if (parallax) {
+                parallax.style.transform = `translateY(${scrolled * 0.5}px)`;
+            }
+        });
+
+                
+        const searchToggle = document.getElementById('searchToggle');
+        const searchMenu = document.getElementById('searchMenu');
+        const closeBtn = document.getElementById('closeBtn');
+        const overlay = document.getElementById('overlay');
+        const searchInput = document.querySelector('.search-input');
+
+        function openSearch() {
+            searchMenu.classList.add('active');
+            overlay.classList.add('active');
+            setTimeout(() => searchInput.focus(), 300);
+        }
+
+        function closeSearch() {
+            searchMenu.classList.remove('active');
+            overlay.classList.remove('active');
+        }
+
+        searchToggle.addEventListener('click', openSearch);
+        closeBtn.addEventListener('click', closeSearch);
+        overlay.addEventListener('click', closeSearch);
+
+        // Close on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && searchMenu.classList.contains('active')) {
+                closeSearch();
+            }
+        });
+
+        // Category tags interaction
+        const categoryTags = document.querySelectorAll('.category-tag');
+        categoryTags.forEach(tag => {
+            tag.addEventListener('click', function() {
+                categoryTags.forEach(t => {
+                    t.style.background = '#f0f0f0';
+                    t.style.color = '#666';
+                });
+                this.style.background = 'linear-gradient(135deg, #9333ea, #ec4899)';
+                this.style.color = '#fff';
+            });
+        });
+
+    </script>
+
+<script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+
+<script>
+  AOS.init();
+</script>
+
+</body>
+</html>
